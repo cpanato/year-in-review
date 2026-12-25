@@ -9,6 +9,7 @@ window.YIR = {
   ano: 2026,
   proximoAno: 2027,
   nome: '',
+  perguntarNome: true, // campo opcional na abertura, só quando o nome não vem no link
   duracaoPadrao: 6500, // tempo de cada tela, em milissegundos
   musica: '',          // opcional, ex.: 'audio/musica.mp3' (pausa sozinha durante o vídeo)
 

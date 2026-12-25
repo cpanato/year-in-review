@@ -6,7 +6,7 @@ Página estilo "year in review": telas com frases, um vídeo e um Feliz 2027. HT
 
 Textos, números, cores e ordem das telas ficam em `config.js`.
 
-Para personalizar por pessoa, mande o link com o nome: `?nome=Ana`.
+Para personalizar por pessoa, mande o link com o nome: `?nome=Ana`. Sem nome no link, a abertura mostra um campo opcional; para tirar, use `perguntarNome: false`. O nome digitado não é enviado a lugar nenhum e não entra no link compartilhado.
 
 ## Idiomas
 

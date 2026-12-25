@@ -158,6 +158,19 @@ body {
 .idiomas a { display: grid; place-items: center; min-height: 44px; padding: 0 4cqw; border-radius: 999px; color: inherit; text-decoration: none; font-size: 3.8cqw; font-weight: 600; }
 .idiomas a[aria-current] { background: color-mix(in srgb, var(--fg) 16%, transparent); }
 
+.com-nome .grande { font-size: min(58cqw, 26cqh); }
+.com-nome .acoes { flex-wrap: nowrap; align-items: flex-end; margin-top: 6cqw; }
+.pergunta { flex: 1; min-width: 0; }
+.pergunta[hidden] { display: none; }
+.pergunta label { display: block; margin-bottom: 1.5cqw; font-size: 3.8cqw; font-weight: 600; white-space: nowrap; }
+.pergunta input {
+  width: 100%; height: max(44px, 12cqw); padding: 0 4.5cqw;
+  font: inherit; font-size: max(16px, 4.6cqw); color: var(--fg);
+  background: color-mix(in srgb, var(--fg) 14%, transparent);
+  border: 1px solid color-mix(in srgb, var(--fg) 45%, transparent); border-radius: 999px;
+  user-select: text; -webkit-user-select: text;
+}
+
 /* Botões e aviso */
 .acoes { display: flex; flex-wrap: wrap; gap: 3cqw; margin-top: 8cqw; }
 .btn {
@@ -170,7 +183,7 @@ body {
 .btn:hover { transform: scale(1.04); }
 .btn:active { transform: scale(.96); }
 .btn.vazado { background: color-mix(in srgb, var(--fg) 14%, transparent); color: var(--fg); }
-:is(.btn, .icone, .idiomas a):focus-visible { outline: 3px solid var(--fg); outline-offset: 3px; }
+:is(.btn, .icone, .idiomas a, .pergunta input):focus-visible { outline: 3px solid var(--fg); outline-offset: 3px; }
 .aviso {
   position: absolute; z-index: 40; left: 50%; bottom: 6cqw;
   transform: translate(-50%, 20px);

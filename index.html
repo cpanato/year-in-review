@@ -43,9 +43,13 @@
             <span class="linha reveal" style="--d:.35s"><span class="gradiente" id="inicio-b"></span></span>
           </h1>
           <p class="texto reveal" style="--d:.55s" id="inicio-texto"></p>
-          <div class="acoes reveal" style="--d:.75s">
-            <button class="btn" id="comecar" type="button"></button>
-          </div>
+          <form class="acoes reveal" style="--d:.75s" id="entrada">
+            <div class="pergunta" id="pergunta" hidden>
+              <label for="nome" id="nome-rotulo"></label>
+              <input id="nome" type="text" maxlength="40" autocomplete="given-name" autocapitalize="words" enterkeyhint="go">
+            </div>
+            <button class="btn" id="comecar" type="submit"></button>
+          </form>
           <p class="dica reveal" style="--d:.95s" id="inicio-dica"></p>
         </div>
       </section>

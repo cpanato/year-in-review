@@ -5,7 +5,7 @@
   const ANO = Number(C.ano) || new Date().getFullYear();
   const PROXIMO = Number(C.proximoAno) || ANO + 1;
   const DURACAO = Number(C.duracaoPadrao) || 6500;
-  const nome = (new URLSearchParams(location.search).get('nome') ?? C.nome ?? '').trim().slice(0, 40);
+  let nome = (new URLSearchParams(location.search).get('nome') ?? C.nome ?? '').trim().slice(0, 40);
   const reduzir = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   const $ = (s) => document.querySelector(s);
@@ -15,9 +15,9 @@
   /* ---------- Idioma ---------- */
 
   const INTERFACE = {
-    pt: { local: 'pt-BR', nome: 'Português', titulo: 'Retrospectiva {ano}', idioma: 'Idioma', som: 'Som', video: 'Vídeo', continuar: 'Continuar', compartilhar: 'Compartilhar', denovo: 'Ver de novo', comecar: 'Começar', dica: 'Toque para avançar, segure para pausar', semVideo: 'Seu vídeo vai aparecer aqui.\nColoque o arquivo em', ligarSom: 'Toque no alto-falante para ligar o som', copiado: 'Link copiado!', copie: 'Copie o link na barra de endereço' },
-    en: { local: 'en-US', nome: 'English', titulo: '{ano} in Review', idioma: 'Language', som: 'Sound', video: 'Video', continuar: 'Continue', compartilhar: 'Share', denovo: 'Watch again', comecar: 'Start', dica: 'Tap to continue, hold to pause', semVideo: 'Your video will appear here.\nPut the file at', ligarSom: 'Tap the speaker to turn on sound', copiado: 'Link copied!', copie: 'Copy the link from the address bar' },
-    es: { local: 'es', nome: 'Español', titulo: 'Resumen de {ano}', idioma: 'Idioma', som: 'Sonido', video: 'Video', continuar: 'Continuar', compartilhar: 'Compartir', denovo: 'Ver de nuevo', comecar: 'Empezar', dica: 'Toca para avanzar, mantén presionado para pausar', semVideo: 'Tu video aparecerá aquí.\nPon el archivo en', ligarSom: 'Toca el altavoz para activar el sonido', copiado: '¡Enlace copiado!', copie: 'Copia el enlace de la barra de direcciones' },
+    pt: { local: 'pt-BR', nome: 'Português', titulo: 'Retrospectiva {ano}', idioma: 'Idioma', pergunta: 'Como você se chama? (opcional)', som: 'Som', video: 'Vídeo', continuar: 'Continuar', compartilhar: 'Compartilhar', denovo: 'Ver de novo', comecar: 'Começar', dica: 'Toque para avançar, segure para pausar', semVideo: 'Seu vídeo vai aparecer aqui.\nColoque o arquivo em', ligarSom: 'Toque no alto-falante para ligar o som', copiado: 'Link copiado!', copie: 'Copie o link na barra de endereço' },
+    en: { local: 'en-US', nome: 'English', titulo: '{ano} in Review', idioma: 'Language', pergunta: 'What\'s your name? (optional)', som: 'Sound', video: 'Video', continuar: 'Continue', compartilhar: 'Share', denovo: 'Watch again', comecar: 'Start', dica: 'Tap to continue, hold to pause', semVideo: 'Your video will appear here.\nPut the file at', ligarSom: 'Tap the speaker to turn on sound', copiado: 'Link copied!', copie: 'Copy the link from the address bar' },
+    es: { local: 'es', nome: 'Español', titulo: 'Resumen de {ano}', idioma: 'Idioma', pergunta: '¿Cómo te llamas? (opcional)', som: 'Sonido', video: 'Video', continuar: 'Continuar', compartilhar: 'Compartir', denovo: 'Ver de nuevo', comecar: 'Empezar', dica: 'Toca para avanzar, mantén presionado para pausar', semVideo: 'Tu video aparecerá aquí.\nPon el archivo en', ligarSom: 'Toca el altavoz para activar el sonido', copiado: '¡Enlace copiado!', copie: 'Copia el enlace de la barra de direcciones' },
   };
   const pedidos = [new URLSearchParams(location.search).get('lang'), ...(navigator.languages || [navigator.language])];
   const idioma = pedidos.map((l) => String(l || '').slice(0, 2).toLowerCase()).find((l) => Object.hasOwn(INTERFACE, l)) || 'pt';
@@ -49,7 +49,7 @@
 
   /* ---------- Montagem dos slides ---------- */
 
-  const telas = (C.slides || []).map((bruto) => {
+  const montar = () => (C.slides || []).map((bruto) => {
     const s = { ...bruto, src: traduzir(bruto.src), youtube: traduzir(bruto.youtube), poster: traduzir(bruto.poster) };
     const tema = s.tema || 'violeta';
     const sec = el('section', `slide tipo-${s.tipo} tema-${tema}`);
@@ -146,6 +146,7 @@
     $('#progresso').append(barra);
     return tela;
   });
+  let telas = montar();
 
   /* ---------- Som ---------- */
 
@@ -314,7 +315,7 @@
     toque = null;
   });
 
-  story.addEventListener('contextmenu', (e) => e.preventDefault());
+  story.addEventListener('contextmenu', (e) => { if (!e.target.closest('input')) e.preventDefault(); });
 
   addEventListener('keydown', (e) => {
     if (!iniciado || e.repeat) return;
@@ -472,10 +473,31 @@
     $('#idiomas').append(a);
   });
 
-  $('#comecar').addEventListener('click', (e) => {
+  // Só pergunta o nome se ele não veio no link nem no config.js.
+  // Fica guardado apenas nesta aba, para não sumir ao trocar de idioma.
+  const campo = $('#nome');
+  const perguntar = !nome && C.perguntarNome !== false;
+  if (perguntar) {
+    $('#nome-rotulo').textContent = ui.pergunta;
+    $('#pergunta').hidden = false;
+    $('#inicio').classList.add('com-nome');
+    try { campo.value = sessionStorage.getItem('nome') || ''; } catch { /* armazenamento bloqueado */ }
+    campo.addEventListener('input', () => {
+      try { sessionStorage.setItem('nome', campo.value); } catch { /* armazenamento bloqueado */ }
+    });
+  }
+
+  $('#entrada').addEventListener('submit', (e) => {
+    e.preventDefault();
     if (iniciado) return;
     iniciado = true;
-    e.currentTarget.blur();
+    document.activeElement?.blur();
+    if (perguntar && campo.value.trim()) {
+      nome = campo.value.trim();
+      $('#slides').replaceChildren();
+      $('#progresso').replaceChildren();
+      telas = montar();
+    }
     // No iOS o vídeo só toca com som depois se for "liberado" dentro de um toque.
     telas.forEach((t) => {
       if (!t.video) return;
