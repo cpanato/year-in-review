@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Retrospectiva 2026</title>
+  <meta name="description" content="Olha tudo o que você fez este ano.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Retrospectiva 2026 ✨">
+  <meta property="og:description" content="Olha tudo o que você fez este ano.">
+  <meta name="theme-color" content="#07040f">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>✨</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&display=swap">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="tema-noite">
+  <div class="ambiente" aria-hidden="true"></div>
+  <main class="palco">
+    <div class="story" id="story">
+      <div class="progresso" id="progresso" aria-hidden="true"></div>
+      <div class="topo">
+        <span id="topo-titulo"></span>
+        <button class="icone" id="som" type="button" aria-label="Som" aria-pressed="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M11 5 6 9H2v6h4l5 4V5z"/>
+            <g class="ondas"><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/></g>
+            <g class="xis"><path d="m22 9-6 6"/><path d="m16 9 6 6"/></g>
+          </svg>
+        </button>
+      </div>
+
+      <div id="slides"></div>
+
+      <section class="slide tema-noite ativo inicio" id="inicio">
+        <div class="blobs" aria-hidden="true"><span></span><span></span><span></span></div>
+        <nav class="idiomas" id="idiomas"></nav>
+        <div class="conteudo">
+          <p class="kicker reveal" id="inicio-kicker"></p>
+          <h1 class="grande">
+            <span class="linha reveal" style="--d:.2s" id="inicio-a"></span>
+            <span class="linha reveal" style="--d:.35s"><span class="gradiente" id="inicio-b"></span></span>
+          </h1>
+          <p class="texto reveal" style="--d:.55s" id="inicio-texto"></p>
+          <div class="acoes reveal" style="--d:.75s">
+            <button class="btn" id="comecar" type="button"></button>
+          </div>
+          <p class="dica reveal" style="--d:.95s" id="inicio-dica"></p>
+        </div>
+      </section>
+
+      <div class="aviso" id="aviso" role="status"></div>
+    </div>
+  </main>
+  <noscript>Esta página precisa de JavaScript para funcionar.</noscript>
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
