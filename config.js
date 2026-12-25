@@ -130,7 +130,24 @@ window.YIR = {
       youtube: '', // ou só o ID do YouTube, ex.: 'dQw4w9WgXcQ' (tem prioridade sobre src)
     },
     {
+      // Fica na tela até a pessoa continuar. As marcações ficam salvas só no navegador dela.
+      tipo: 'desafio',
+      tema: 'violeta',
+      kicker: { pt: 'Agora é com você', en: 'Your turn', es: 'Ahora te toca a ti' },
+      titulo: { pt: 'Três coisas para começar bem {proximoAno}', en: 'Three things to start {proximoAno} right', es: 'Tres cosas para empezar bien {proximoAno}' },
+      itens: [
+        { pt: 'Lembrar de algo bom de {ano}', en: 'Remember something good from {ano}', es: 'Recordar algo bueno de {ano}' },
+        { pt: 'Abraçar alguém', en: 'Hug someone', es: 'Abrazar a alguien' },
+        { pt: 'Dizer “eu te amo” para alguém', en: 'Tell someone “I love you”', es: 'Decirle “te quiero” a alguien' },
+      ],
+      completo: { pt: 'Missão cumprida! 💛', en: 'Mission accomplished! 💛', es: '¡Misión cumplida! 💛' },
+    },
+    {
       tipo: 'final',
+      // Até a meia-noite do dia 31 (no horário de quem vê) aparece a contagem.
+      // Para ver a tela da virada antes da hora: ?virada=1. Para desligar: contagem: false
+      contagem: true,
+      antesDaVirada: { pt: 'Falta pouco para', en: 'Almost time for', es: 'Falta poco para' },
       tema: 'noite',
       antes: {
         pt: 'Feliz',

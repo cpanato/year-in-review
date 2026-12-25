@@ -14,6 +14,10 @@ Português, inglês e espanhol. A página usa o idioma do navegador; se não for
 
 As traduções ficam em `config.js`, e os textos dos botões, no começo de `app.js`. A prévia do link (WhatsApp etc.) fica no `index.html` e é sempre em português.
 
+## Contagem regressiva
+
+Até a meia-noite do dia 31, no horário de quem vê, o final mostra quanto falta para 2027. Depois, mostra o Feliz 2027 com fogos. Para ver antes da hora, use `?virada=1`.
+
 ## Vídeo
 
 Salve em `video/retrospectiva.mp4`. O GitHub recusa arquivos acima de 100 MB, então comprima antes:

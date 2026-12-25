@@ -15,9 +15,9 @@
   /* ---------- Idioma ---------- */
 
   const INTERFACE = {
-    pt: { local: 'pt-BR', nome: 'Português', titulo: 'Retrospectiva {ano}', idioma: 'Idioma', pergunta: 'Como você se chama? (opcional)', som: 'Som', video: 'Vídeo', continuar: 'Continuar', compartilhar: 'Compartilhar', denovo: 'Ver de novo', comecar: 'Começar', dica: 'Toque para avançar, segure para pausar', semVideo: 'Não foi possível carregar o vídeo.', tocar: 'Tocar vídeo', ligarSom: 'Toque no alto-falante para ligar o som', copiado: 'Link copiado!', copie: 'Copie o link na barra de endereço' },
-    en: { local: 'en-US', nome: 'English', titulo: '{ano} in Review', idioma: 'Language', pergunta: 'What\'s your name? (optional)', som: 'Sound', video: 'Video', continuar: 'Continue', compartilhar: 'Share', denovo: 'Watch again', comecar: 'Start', dica: 'Tap to continue, hold to pause', semVideo: 'The video could not be loaded.', tocar: 'Play video', ligarSom: 'Tap the speaker to turn on sound', copiado: 'Link copied!', copie: 'Copy the link from the address bar' },
-    es: { local: 'es', nome: 'Español', titulo: 'Resumen de {ano}', idioma: 'Idioma', pergunta: '¿Cómo te llamas? (opcional)', som: 'Sonido', video: 'Video', continuar: 'Continuar', compartilhar: 'Compartir', denovo: 'Ver de nuevo', comecar: 'Empezar', dica: 'Toca para avanzar, mantén presionado para pausar', semVideo: 'No se pudo cargar el video.', tocar: 'Reproducir video', ligarSom: 'Toca el altavoz para activar el sonido', copiado: '¡Enlace copiado!', copie: 'Copia el enlace de la barra de direcciones' },
+    pt: { local: 'pt-BR', nome: 'Português', titulo: 'Retrospectiva {ano}', idioma: 'Idioma', pergunta: 'Como você se chama? (opcional)', som: 'Som', video: 'Vídeo', continuar: 'Continuar', compartilhar: 'Compartilhar', denovo: 'Ver de novo', comecar: 'Começar', dica: 'Toque para avançar, segure para pausar', semVideo: 'Não foi possível carregar o vídeo.', tocar: 'Tocar vídeo', tempo: ['dias', 'horas', 'min', 'seg'], ligarSom: 'Toque no alto-falante para ligar o som', copiado: 'Link copiado!', copie: 'Copie o link na barra de endereço' },
+    en: { local: 'en-US', nome: 'English', titulo: '{ano} in Review', idioma: 'Language', pergunta: 'What\'s your name? (optional)', som: 'Sound', video: 'Video', continuar: 'Continue', compartilhar: 'Share', denovo: 'Watch again', comecar: 'Start', dica: 'Tap to continue, hold to pause', semVideo: 'The video could not be loaded.', tocar: 'Play video', tempo: ['days', 'hours', 'min', 'sec'], ligarSom: 'Tap the speaker to turn on sound', copiado: 'Link copied!', copie: 'Copy the link from the address bar' },
+    es: { local: 'es', nome: 'Español', titulo: 'Resumen de {ano}', idioma: 'Idioma', pergunta: '¿Cómo te llamas? (opcional)', som: 'Sonido', video: 'Video', continuar: 'Continuar', compartilhar: 'Compartir', denovo: 'Ver de nuevo', comecar: 'Empezar', dica: 'Toca para avanzar, mantén presionado para pausar', semVideo: 'No se pudo cargar el video.', tocar: 'Reproducir video', tempo: ['días', 'horas', 'min', 's'], ligarSom: 'Toca el altavoz para activar el sonido', copiado: '¡Enlace copiado!', copie: 'Copia el enlace de la barra de direcciones' },
   };
   const pedidos = [new URLSearchParams(location.search).get('lang'), ...(navigator.languages || [navigator.language])];
   const idioma = pedidos.map((l) => String(l || '').slice(0, 2).toLowerCase()).find((l) => Object.hasOwn(INTERFACE, l)) || 'pt';
@@ -139,14 +139,50 @@
       acoes.append(botao(ui.continuar, 'vazado', () => avancar()));
     }
 
+    if (s.tipo === 'desafio') {
+      const chave = `desafio-${ANO}`;
+      let feitos = [];
+      try { feitos = JSON.parse(localStorage.getItem(chave)) || []; } catch { /* armazenamento bloqueado */ }
+      const lista = el('ul', 'desafio');
+      (s.itens || []).forEach((it, i) => {
+        const b = el('button', 'tarefa');
+        b.type = 'button';
+        b.append(el('span', 'caixa'), el('span', '', preencher(it)));
+        b.setAttribute('aria-pressed', String(!!feitos[i]));
+        b.addEventListener('click', () => {
+          feitos[i] = !feitos[i];
+          b.setAttribute('aria-pressed', String(feitos[i]));
+          try { localStorage.setItem(chave, JSON.stringify(feitos)); } catch { /* armazenamento bloqueado */ }
+          if (feitos[i] && s.itens.every((_, k) => feitos[k])) avisar(preencher(s.completo));
+        });
+        const li = el('li');
+        li.append(b);
+        lista.append(entra(li));
+      });
+      corpo.append(lista);
+      acoes = el('div', 'acoes');
+      acoes.append(botao(ui.continuar, '', () => avancar()));
+    }
+
     if (s.tipo === 'final') {
       const fogosCanvas = el('canvas', 'fogos');
       sec.insertBefore(fogosCanvas, corpo);
       tela.canvas = fogosCanvas;
-      corpo.append(entra(el('p', 'feliz', preencher(s.antes || 'Feliz')), 0.3));
+      tela.feliz = el('p', 'feliz', preencher(s.antes || 'Feliz'));
+      corpo.append(entra(tela.feliz, 0.3));
       const ano = el('h2', 'ano');
       ano.append(el('span', 'gradiente', preencher(s.titulo || '{proximoAno}')));
       corpo.append(entra(ano, 0.5));
+      tela.relogio = el('div', 'relogio');
+      tela.relogio.setAttribute('role', 'timer');
+      tela.numeros = ui.tempo.map((rotulo) => {
+        const n = el('b');
+        const d = el('div');
+        d.append(n, el('span', '', rotulo));
+        tela.relogio.append(d);
+        return n;
+      });
+      corpo.append(entra(tela.relogio));
       acoes = el('div', 'acoes');
       acoes.append(botao(ui.compartilhar, '', compartilhar), botao(ui.denovo, 'vazado', () => ir(0)));
     }
@@ -246,14 +282,39 @@
     if (t.iframe) {
       t.iframe.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(t.s.youtube)}?autoplay=1&rel=0&playsinline=1`;
     }
-    if (t.canvas) fogos.iniciar(t.canvas);
+    if (t.canvas) iniciarFinal(t);
   }
 
   function sair(t) {
     t.contadores.forEach((c) => { c.vez = null; });
     if (t.video) t.video.pause();
     if (t.iframe) t.iframe.removeAttribute('src');
-    if (t.canvas) fogos.parar();
+    if (t.canvas) { clearInterval(relogio); fogos.parar(); }
+  }
+
+  let relogio = 0;
+  const virada = new Date(PROXIMO, 0, 1).getTime();
+  const forcarVirada = new URLSearchParams(location.search).has('virada');
+
+  function iniciarFinal(t) {
+    clearInterval(relogio);
+    const contando = () => t.s.contagem && !forcarVirada && Date.now() < virada;
+    const festa = () => {
+      t.relogio.hidden = true;
+      t.feliz.textContent = preencher(t.s.antes || 'Feliz');
+      fogos.iniciar(t.canvas);
+    };
+    if (!contando()) { festa(); return; }
+    t.relogio.hidden = false;
+    t.feliz.textContent = preencher(t.s.antesDaVirada);
+    const atualizar = () => {
+      if (!contando()) { clearInterval(relogio); festa(); return; }
+      const seg = Math.ceil((virada - Date.now()) / 1000);
+      [Math.floor(seg / 86400), Math.floor(seg / 3600) % 24, Math.floor(seg / 60) % 60, seg % 60]
+        .forEach((v, i) => { t.numeros[i].textContent = String(v).padStart(2, '0'); });
+    };
+    atualizar();
+    relogio = setInterval(atualizar, 250);
   }
 
   function pausar(p) {
@@ -293,11 +354,11 @@
     const dt = Math.min(agora - ultimo, 100);
     ultimo = agora;
     if (atual) {
-      let p = 1; // final e YouTube ficam parados na tela
+      let p = 1; // final, desafio e YouTube ficam parados na tela
       let acabou = false;
       if (atual.video && !atual.falhou) {
         p = atual.video.duration ? atual.video.currentTime / atual.video.duration : 0;
-      } else if (atual.s.tipo !== 'final' && !atual.iframe) {
+      } else if (!['final', 'desafio'].includes(atual.s.tipo) && !atual.iframe) {
         if (!pausado) decorrido += dt;
         p = decorrido / (atual.s.duracao || DURACAO);
         acabou = p >= 1;
@@ -372,6 +433,7 @@
     // Sem o idioma no link, quem recebe vê no idioma do próprio navegador.
     const link = new URL(location.href);
     link.searchParams.delete('lang');
+    link.searchParams.delete('virada');
     const url = link.href;
     try {
       if (navigator.share) {
