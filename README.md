@@ -34,7 +34,7 @@ As legendas ficam em `video/legendas.*.vtt`. Se trocar o vídeo, atualize os tex
 ## Rodar localmente
 
 ```sh
-python3 -m http.server 8000
+python3 servidor.py
 ```
 
 ## Publicar no GitHub Pages
