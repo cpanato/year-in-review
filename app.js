@@ -15,9 +15,9 @@
   /* ---------- Idioma ---------- */
 
   const INTERFACE = {
-    pt: { local: 'pt-BR', nome: 'Português', titulo: 'Retrospectiva {ano}', idioma: 'Idioma', pergunta: 'Como você se chama? (opcional)', som: 'Som', video: 'Vídeo', continuar: 'Continuar', compartilhar: 'Compartilhar', denovo: 'Ver de novo', comecar: 'Começar', dica: 'Toque para avançar, segure para pausar', semVideo: 'Seu vídeo vai aparecer aqui.\nColoque o arquivo em', ligarSom: 'Toque no alto-falante para ligar o som', copiado: 'Link copiado!', copie: 'Copie o link na barra de endereço' },
-    en: { local: 'en-US', nome: 'English', titulo: '{ano} in Review', idioma: 'Language', pergunta: 'What\'s your name? (optional)', som: 'Sound', video: 'Video', continuar: 'Continue', compartilhar: 'Share', denovo: 'Watch again', comecar: 'Start', dica: 'Tap to continue, hold to pause', semVideo: 'Your video will appear here.\nPut the file at', ligarSom: 'Tap the speaker to turn on sound', copiado: 'Link copied!', copie: 'Copy the link from the address bar' },
-    es: { local: 'es', nome: 'Español', titulo: 'Resumen de {ano}', idioma: 'Idioma', pergunta: '¿Cómo te llamas? (opcional)', som: 'Sonido', video: 'Video', continuar: 'Continuar', compartilhar: 'Compartir', denovo: 'Ver de nuevo', comecar: 'Empezar', dica: 'Toca para avanzar, mantén presionado para pausar', semVideo: 'Tu video aparecerá aquí.\nPon el archivo en', ligarSom: 'Toca el altavoz para activar el sonido', copiado: '¡Enlace copiado!', copie: 'Copia el enlace de la barra de direcciones' },
+    pt: { local: 'pt-BR', nome: 'Português', titulo: 'Retrospectiva {ano}', idioma: 'Idioma', pergunta: 'Como você se chama? (opcional)', som: 'Som', video: 'Vídeo', continuar: 'Continuar', compartilhar: 'Compartilhar', denovo: 'Ver de novo', comecar: 'Começar', dica: 'Toque para avançar, segure para pausar', semVideo: 'Não foi possível carregar o vídeo.', tocar: 'Tocar vídeo', ligarSom: 'Toque no alto-falante para ligar o som', copiado: 'Link copiado!', copie: 'Copie o link na barra de endereço' },
+    en: { local: 'en-US', nome: 'English', titulo: '{ano} in Review', idioma: 'Language', pergunta: 'What\'s your name? (optional)', som: 'Sound', video: 'Video', continuar: 'Continue', compartilhar: 'Share', denovo: 'Watch again', comecar: 'Start', dica: 'Tap to continue, hold to pause', semVideo: 'The video could not be loaded.', tocar: 'Play video', ligarSom: 'Tap the speaker to turn on sound', copiado: 'Link copied!', copie: 'Copy the link from the address bar' },
+    es: { local: 'es', nome: 'Español', titulo: 'Resumen de {ano}', idioma: 'Idioma', pergunta: '¿Cómo te llamas? (opcional)', som: 'Sonido', video: 'Video', continuar: 'Continuar', compartilhar: 'Compartir', denovo: 'Ver de nuevo', comecar: 'Empezar', dica: 'Toca para avanzar, mantén presionado para pausar', semVideo: 'No se pudo cargar el video.', tocar: 'Reproducir video', ligarSom: 'Toca el altavoz para activar el sonido', copiado: '¡Enlace copiado!', copie: 'Copia el enlace de la barra de direcciones' },
   };
   const pedidos = [new URLSearchParams(location.search).get('lang'), ...(navigator.languages || [navigator.language])];
   const idioma = pedidos.map((l) => String(l || '').slice(0, 2).toLowerCase()).find((l) => Object.hasOwn(INTERFACE, l)) || 'pt';
@@ -114,7 +114,12 @@
         v.addEventListener('error', () => {
           tela.falhou = true;
           quadro.classList.add('sem-video');
+          console.error('Vídeo não carregou:', s.src, v.error?.message);
         });
+        // Se o navegador não deixar tocar sozinho, aparece um botão.
+        tela.tocar = botao(ui.tocar, 'tocar', () => { iniciarVideo(tela); });
+        tela.tocar.hidden = true;
+        v.addEventListener('playing', () => { tela.tocar.hidden = true; });
         v.src = s.src;
         if (s.legendas) {
           const faixa = el('track');
@@ -127,7 +132,7 @@
           faixa.track.mode = 'showing';
         }
         tela.video = v;
-        quadro.append(v, el('div', 'espera', `${ui.semVideo} ${s.src}`));
+        quadro.append(v, el('div', 'espera', ui.semVideo), tela.tocar);
       }
       corpo.append(entra(quadro));
       acoes = el('div', 'acoes');
@@ -174,7 +179,22 @@
   }
   botaoSom.addEventListener('click', () => setMudo(!mudo));
 
+  let vigia = 0;
+  function iniciarVideo(t) {
+    if (t.falhou) {
+      t.falhou = false;
+      t.tocar.parentElement.classList.remove('sem-video');
+      t.video.load();
+    }
+    tocarVideo(t.video);
+  }
+
   function tocarVideo(v) {
+    clearInterval(vigia);
+    vigia = setInterval(() => {
+      if (!atual || atual.video !== v) { clearInterval(vigia); return; }
+      if (!pausado && !v.ended) atual.tocar.hidden = !(v.paused || atual.falhou);
+    }, 1000);
     v.play().catch((e) => {
       // Navegador bloqueou o som automático: toca mudo e avisa.
       if (e.name !== 'NotAllowedError') return;
@@ -218,9 +238,10 @@
       if (t.s.tipo === 'video') musica.pause();
       else musica.play().catch(() => {});
     }
-    if (t.video && !t.falhou) {
-      t.video.currentTime = 0;
-      tocarVideo(t.video);
+    if (t.video) {
+      t.tocar.hidden = true;
+      if (!t.falhou) t.video.currentTime = 0;
+      iniciarVideo(t);
     }
     if (t.iframe) {
       t.iframe.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(t.s.youtube)}?autoplay=1&rel=0&playsinline=1`;

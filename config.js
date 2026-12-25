@@ -125,6 +125,7 @@ window.YIR = {
         es: 'Un mensaje para ti',
       },
       src: 'video/retrospectiva.mp4',
+      poster: 'video/capa.jpg', // imagem enquanto o vídeo carrega
       legendas: { pt: 'video/legendas.pt.vtt', en: 'video/legendas.en.vtt', es: 'video/legendas.es.vtt' },
       youtube: '', // ou só o ID do YouTube, ex.: 'dQw4w9WgXcQ' (tem prioridade sobre src)
     },
