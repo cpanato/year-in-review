@@ -11,7 +11,7 @@ window.YIR = {
   nome: '',
   perguntarNome: true, // campo opcional na abertura, só quando o nome não vem no link
   duracaoPadrao: 6500, // tempo de cada tela, em milissegundos
-  musica: '',          // opcional, ex.: 'audio/musica.mp3' (pausa sozinha durante o vídeo)
+  musica: 'audio/musica.mp3', // pausa sozinha durante o vídeo; '' para ficar sem música
 
   inicio: {
     kicker: {
@@ -125,6 +125,7 @@ window.YIR = {
         es: 'Un mensaje para ti',
       },
       src: 'video/retrospectiva.mp4',
+      legendas: { pt: 'video/legendas.pt.vtt', en: 'video/legendas.en.vtt', es: 'video/legendas.es.vtt' },
       youtube: '', // ou só o ID do YouTube, ex.: 'dQw4w9WgXcQ' (tem prioridade sobre src)
     },
     {

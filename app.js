@@ -50,7 +50,7 @@
   /* ---------- Montagem dos slides ---------- */
 
   const montar = () => (C.slides || []).map((bruto) => {
-    const s = { ...bruto, src: traduzir(bruto.src), youtube: traduzir(bruto.youtube), poster: traduzir(bruto.poster) };
+    const s = { ...bruto, src: traduzir(bruto.src), youtube: traduzir(bruto.youtube), poster: traduzir(bruto.poster), legendas: traduzir(bruto.legendas) };
     const tema = s.tema || 'violeta';
     const sec = el('section', `slide tipo-${s.tipo} tema-${tema}`);
     const blobs = el('div', 'blobs');
@@ -116,6 +116,16 @@
           quadro.classList.add('sem-video');
         });
         v.src = s.src;
+        if (s.legendas) {
+          const faixa = el('track');
+          faixa.kind = 'subtitles';
+          faixa.srclang = idioma;
+          faixa.label = ui.nome;
+          faixa.src = s.legendas;
+          faixa.default = true;
+          v.append(faixa);
+          faixa.track.mode = 'showing';
+        }
         tela.video = v;
         quadro.append(v, el('div', 'espera', `${ui.semVideo} ${s.src}`));
       }
@@ -152,7 +162,7 @@
 
   let mudo = false;
   const musica = C.musica ? new Audio(C.musica) : null;
-  if (musica) { musica.loop = true; musica.volume = 0.5; }
+  if (musica) { musica.loop = true; }
   if (!musica && !telas.some((t) => t.video)) botaoSom.hidden = true;
 
   function setMudo(m) {

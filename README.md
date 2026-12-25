@@ -25,6 +25,12 @@ ffmpeg -i original.mov -vf "scale='min(1080,iw)':-2" -c:v libx264 -crf 25 -prese
 
 Gravar na vertical (9:16) preenche melhor a tela. Também dá para usar o YouTube: coloque o ID em `youtube` no `config.js`.
 
+As legendas ficam em `video/legendas.*.vtt`. Se trocar o vídeo, atualize os textos e os tempos.
+
+## Música
+
+`audio/musica.mp3` é uma trilha original gerada por código. Para trocar, substitua o arquivo.
+
 ## Rodar localmente
 
 ```sh
